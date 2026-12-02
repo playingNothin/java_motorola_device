@@ -40,11 +40,16 @@ BOARD_RAMDISK_OFFSET := 0x05400000
 BOARD_SECOND_OFFSET := 0x00f00000
 BOARD_TAGS_OFFSET := 0x00000100
 BOARD_KERNEL_PAGESIZE := 2048
-BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8
-# The real command line is supplied by the bootloader (verified on device):
-#   console=null,115200n8 loglevel=1 init=/init root=/dev/ram0 rw printk.devkmsg=on
-#   androidboot.boot_devices=soc/soc:ap-apb/71400000.sdio androidboot.init_fatal_panic=true
-#   androidboot.hardware=ums512_1h10 androidboot.dtbo_idx=0 ...
+BOARD_KERNEL_CMDLINE := console=ttySE0,115200n8 console=ttySE1,115200n8 loglevel=7 ignore_loglevel
+# The real command line is supplied by the bootloader (U-Boot 2015.07 SHARKL5PRO,
+# verified from the actual u-boot-sign.bin binary, NOT the old comment):
+#   default env bootargs: mem=512M loglevel=7 console=ttyS0,115200n8 init=/init
+#   mtdparts=sprd-nand:256k(spl),768k(2ndbl),512k(kpanic),-(ubipac)
+#   bootcmd=cboot normal; U-Boot also has fdt_fixup_loglevel + reads a loglevel
+#   from miscdata, and separate console=ttyS1 / console=null fixup paths.
+#   The tester's UART is on ttyS0 (U-Boot console); the board cmdline above now
+#   emits to BOTH ttyS0 and ttyS1 with loglevel=7 + ignore_loglevel so kernel
+#   output is visible regardless of the console the bootloader selects.
 # DTB travels in the v1 recovery_dtbo slot (stock layout, dtb_size field = 0)
 # The recovery image rule (build/make/core/Makefile) passes only
 # INTERNAL_RECOVERYIMAGE_ARGS + BOARD_RECOVERY_MKBOOTIMG_ARGS to mkbootimg —
@@ -196,7 +201,11 @@ BOARD_VNDK_VERSION := current
 # unisoc tool apps). Neverallows are compile-time assertions only - the runtime
 # policy (what init compiles) does not check them. This is the AOSP-sanctioned
 # bring-up knob (userdebug only; hard-error in user builds).
+# Release builds (user variant) run the REAL neverallow checks (AOSP rule):
+# conflicts surfaced there must be fixed with evidence, not silenced here.
+ifneq ($(TARGET_BUILD_VARIANT),user)
 SELINUX_IGNORE_NEVERALLOWS := true
+endif
 
 # Moto G20 (java): the stock vendor SELinux policy objects (CILs + contexts)
 # ship verbatim as copy-files from device/motorola/java/sepolicy/vendor. The
@@ -286,3 +295,20 @@ TARGET_DISABLE_EPHEMERAL := true
 # and config_navBarInteractionMode); without it the device has no bar at all
 # and Settings hides the System navigation picker.
 DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay
+
+# sepolicy rebuild marker: recovery_fastbootd.te added 2026-11-12 (fastbootd enforcing fix)
+
+# NOTE (2026-11-20): ROM signing keys are configured via
+# PRODUCT_DEFAULT_DEV_CERTIFICATE in lineage_java.mk — config.mk:818 derives
+# DEFAULT_SYSTEM_DEV_CERTIFICATE from the product var, so a BoardConfig
+# assignment here would be overwritten (verified: build #6 otacerts stayed
+# testkey-only with the BoardConfig variant).
+
+# Moto G20 (java) 2026-11-26: use the PROVEN recovery sepolicy binary
+# (prebuilt/recovery_sepolicy, SHA ed9df647… — extracted from the last
+# known-good boot of 2026-11-12) instead of compiling sepolicy.recovery from
+# source. The source-compiled user-variant recovery policy is fully enforcing
+# and bootlooped silently (no UI = no logs to fix it); the prebuilt carries
+# the exact semantics that booted recovery/fastbootd on this hardware. See
+# the long rationale in system/sepolicy/Android.mk (sepolicy.recovery module).
+BOARD_MOTO_PREBUILT_RECOVERY_SEPOLICY := true
