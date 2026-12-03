@@ -40,7 +40,7 @@ BOARD_RAMDISK_OFFSET := 0x05400000
 BOARD_SECOND_OFFSET := 0x00f00000
 BOARD_TAGS_OFFSET := 0x00000100
 BOARD_KERNEL_PAGESIZE := 2048
-BOARD_KERNEL_CMDLINE := console=ttySE0,115200n8 console=ttySE1,115200n8 loglevel=7 ignore_loglevel
+BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8 loglevel=7 ignore_loglevel
 # The real command line is supplied by the bootloader (U-Boot 2015.07 SHARKL5PRO,
 # verified from the actual u-boot-sign.bin binary, NOT the old comment):
 #   default env bootargs: mem=512M loglevel=7 console=ttyS0,115200n8 init=/init
@@ -139,7 +139,7 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 # `cat *.dtb`, so ums512.dtb here IS the packed dt_table blob (byte-identical
 # to PBRP's prebuilt/dtb.img — same FDT inside). The raw, provenance-pinned
 # FDT remains untouched at prebuilt/kernel/dtb (155,361, d00dfeed).
-BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/kernel/dtbimg
+# [SOURCE-DTB] BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/kernel/dtbimg (desativado: build compila ums512-java.dts da source)
 TARGET_KERNEL_ADDITIONAL_CONFIG :=
 
 # Recovery (recovery-in-boot, A/B)
