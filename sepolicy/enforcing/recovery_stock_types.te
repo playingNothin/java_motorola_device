@@ -1,0 +1,106 @@
+# Moto G20 (java): declare the stock Unisoc device types in the RECOVERY policy.
+#
+# Root cause (user-release neverallow fixes, 2026-11-19): sepolicy.recovery is
+# compiled from source (m4/checkpolicy over this dir) and does NOT include the
+# stock vendor CILs, while the recovery ramdisk ships the verbatim stock vendor
+# file_contexts (verified in the flashed boot image of 2026-11-12: plat_ +
+# vendor_file_contexts present, /dev/block/mmcblk0p[0-9]* -> mmcblk_device).
+# Every /dev rule in that fc maps nodes to stock types that were UNDECLARED in
+# the recovery policy, so the kernel's strict context translation failed on
+# node creation (kernel hooks.c selinux_inode_setxattr: security_context_to_sid
+# EINVAL -> CAP_MAC_ADMIN path). fix9 papered over this with mac_admin for
+# init/ueventd and unlabeled:create for ueventd - both hard-banned by neverallow
+# in user builds. Declaring the types makes the fc labels valid at node creation
+# and lets AOSP's own ueventd grants (public/ueventd.te: dev_type blk/chr
+# create + relabelto) do the work without mac_admin, exactly like every
+# source-built vendor policy does.
+#
+# Platform-declared types are NOT redeclared here (super_block_device,
+# hci_attach_dev, rild_socket, secure_element_device - verified 2026-11-19).
+#
+# RECOVERY POLICY ONLY: this dir never feeds the normal-boot vendor policy
+# (BOARD_MOTO_STOCK_VENDOR_SEPOLICY ships verbatim CILs where these types
+# already exist in stock vendor_sepolicy.cil).
+
+# Block devices (fastbootd flash/read targets; see recovery_fastbootd.te)
+type mmcblk_device, dev_type;
+type sdcard_device, dev_type;
+type journey_persist_block_device, dev_type;
+type journey_data_block_device, dev_type;
+type elabe_block_device, dev_type;
+type logo_block_device, dev_type;
+type ubootlog_block_device, dev_type;
+
+# Unisoc char devices (fc coverage for recovery coldboot node creation)
+type ap_efuse_device, dev_type;
+type autotest_device, dev_type;
+type autotest0_device, dev_type;
+type bm_device, dev_type;
+type dev_vdsp, dev_type;
+type efuse_device, dev_type;
+type etb_device, dev_type;
+type fm_device, dev_type;
+type fpsensor_fp_device, dev_type;
+type map_device, dev_type;
+type mpu_device, dev_type;
+type power_device, dev_type;
+type qemu_device, dev_type;
+type refnotify_device, dev_type;
+type slog_device, dev_type;
+type spipe_device, dev_type;
+type sprd_img_device, dev_type;
+type teetz_device, dev_type;
+type volte_vtsp_device, dev_type;
+type wcn_device, dev_type;
+type ylogbuffer_device, dev_type;
+
+# Unisoc daemon sockets under /dev/socket (file_type: AOSP socket pattern;
+# file_type carries the tmpfs associate grant, public/file.te:535)
+type count_socket, file_type;
+type embmsd_socket, file_type;
+type rpmb_socket, file_type;
+type srt_socket, file_type;
+
+# Moto G20 (java) 2026-11-26: property types referenced by the stock vendor
+# file_contexts' companion property_contexts (shipped verbatim in the recovery
+# ramdisk). Undeclared in sepolicy.recovery, the contexts file failed strict
+# validation (checkfc: "type vendor_avc_prop is not defined" — the whole file
+# fails to load). Declared as file_type (AOSP property type pattern). The
+# trailing #line sections (users/roles/fs_use/genfscon/portcon) require these
+# declarations to sit with the type statements, which m4 handles in the .te.
+type vendor_aprd_prop, file_type;
+type vendor_audio_prop, file_type;
+type vendor_avc_prop, file_type;
+type vendor_bt_prop, file_type;
+type vendor_camera_prop, file_type;
+type vendor_camera_ro_prop, file_type;
+type vendor_eng_prop, file_type;
+type vendor_engpc_prop, file_type;
+type vendor_faceid_prop, file_type;
+type vendor_fp_prop, file_type;
+type vendor_gpu_fbc_prop, file_type;
+type vendor_gpu_prop, file_type;
+type vendor_hwc_prop, file_type;
+type vendor_hwui_prop, file_type;
+type vendor_lmk_prop, file_type;
+type vendor_master_flag_prop, file_type;
+type vendor_modem_prop, file_type;
+type vendor_nfc_prop, file_type;
+type vendor_nhmonitor_prop, file_type;
+type vendor_power_prop, file_type;
+type vendor_powerhint_prop, file_type;
+type vendor_product_prop, file_type;
+type vendor_radio_prop, file_type;
+type vendor_sf_fbc_prop, file_type;
+type vendor_sf_prop, file_type;
+type vendor_storageproxyd_default_prop, file_type;
+type vendor_sys_prop, file_type;
+type vendor_systemdebuggerd_prop, file_type;
+type vendor_thermald_prop, file_type;
+type vendor_video_prop, file_type;
+type vendor_vsp_fbc_prop, file_type;
+type vendor_wcnd_prop, file_type;
+type vendor_whale2_afbc_prop, file_type;
+type vendor_wifi_version, file_type;
+type vendor_ylog_lite_pprop, file_type;
+type vendor_ylog_lite_prop, file_type;

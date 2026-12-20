@@ -4,20 +4,23 @@
 # HDST tmo=45 at 88s uptime and ramoops held all 28 avc denials, all three
 # patterns below. Scoped to the non-recovery policy: the HAL types are not
 # declared in the recovery policy build (sepolicy.recovery).
+#
+# ARCHITECTURE NOTE (2026-11-19, user-release neverallow work): this dir feeds
+# sepolicy.recovery AND the merged neverallow-check conf (sepolicy_neverallows,
+# system/sepolicy/Android.mk:478) - it never feeds the normal-boot vendor
+# policy, which ships verbatim stock CILs. The normal-boot grants therefore
+# live in sepolicy/vendor/lineage_vendor_additions.cil (lines 40-45: init
+# shell_exec, hal_bootctrl_default, hal_keymaster_unisoc, system_server sysfs).
+# The rules below are the subset that (a) is needed by the recovery policy and
+# (b) passes the user-build neverallow analysis (coredomain.te:99 excludes
+# only init/ueventd/vold from bare-sysfs access; public/init.te:608 bans
+# init execute_no_trans). The HAL rules and the init-shell/system_server
+# grants were removed from this file: they are carried by the CIL and were
+# never compiled into any shipped policy (verified against the merged conf -
+# they only expanded there, which never parsed while the bring-up knob was
+# set).
 
-ifelse(target_recovery, `true', , `
-# Boot control HAL (vendor.sprd.boot-hal-1-1): by-name/misc resolves to a
-# node labeled block_device in the merged contexts (the stock vendor
-# mmcblk_device labeling never applies here), so the stock grant misses and
-# the HAL exited status 1 in a one-per-second restart loop, taking slot
-# logic (and the boot) with it. Slot ops need the full rw set.
-allow hal_bootctrl_default block_device:blk_file { ioctl read write getattr open };
-
-# The same HAL probes /metadata/gsi (Virtual A/B) during init.
-allow hal_bootctrl_default gsi_metadata_file:dir search;
-
-# Unisoc keymaster reaches Trusty through trusty-ipc-dev0, labeled generic
-# device in our merged contexts. Without read/write the HAL never
-# registered and hwservicemanager looped on ctl.interface_start.
-allow hal_keymaster_unisoc device:chr_file { ioctl read write getattr open };
-')
+allow audioserver vendor_default_prop:file { open getattr read map };
+allow bootanim vendor_default_prop:file { open getattr map };
+allow hal_audio_default vendor_default_prop:property_service { set };
+allow hal_wifi_default vendor_default_prop:property_service { set };

@@ -153,22 +153,24 @@ BOARD_SUPPRESS_SECURE_ERASE := true
 # A/B
 AB_OTA_UPDATER := true
 
-# Dynamic partitions: super size is stock (5,452,595,200 B = 5,199 MiB).
-# Per-partition slots RESIZED from the actual first-build output (the stock
-# slots don't fit: our vendor tree is 920 MiB > stock's 781 MiB slot, while
-# product shrunk to 410 MiB after dropping the Moto/GMS apps). Sizing gives
-# every partition 15-45% headroom over its measured tree:
-#   system 1 GiB | system_ext 512 MiB | product 640 MiB | vendor 1,125 MiB
-#   group total 3,328 MiB, leaving ~1.8 GiB of super free for future growth.
+# Dynamic partitions: super size is stock (5,452,595,200 B = 5,200 MiB).
+# Per-partition slots sized from the measured consumption of the 2026-12-19
+# release images (dumpe2fs on the raw ext4): system fs 992.5 MiB used,
+# system_ext 286.8, vendor 910.4, product 425.2 (+ MindTheGapps full needs
+# ~357 MB free inside /product at flash time, which 640 MiB cannot hold
+# without pruning Velvet/SetupWizardPrebuilt - observed on device).
+# 2026-12-19 re-cut: system 1152 | system_ext 512 | vendor 1152 | product 896
+#   group total 3712 MiB (= BOARD_MOTOROLA_DYNAMIC_PARTITIONS_SIZE), leaving
+#   1488 MiB of super free for future growth; super physical stays 5200 MiB.
 BOARD_SUPER_PARTITION_SIZE := 5452595200
 BOARD_SUPER_PARTITION_GROUPS := motorola_dynamic_partitions
 BOARD_SUPER_PARTITION_METADATA_DEVICE := super
-BOARD_MOTOROLA_DYNAMIC_PARTITIONS_SIZE := 3489660928
+BOARD_MOTOROLA_DYNAMIC_PARTITIONS_SIZE := 3892314112
 BOARD_MOTOROLA_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext vendor product
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1073741824
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1207959552
 BOARD_SYSTEM_EXTIMAGE_PARTITION_SIZE := 536870912
 BOARD_VENDORIMAGE_PARTITION_SIZE := 1207959552
-BOARD_PRODUCTIMAGE_PARTITION_SIZE := 671088640
+BOARD_PRODUCTIMAGE_PARTITION_SIZE := 939524096
 
 # File systems
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
@@ -311,4 +313,13 @@ DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay
 # and bootlooped silently (no UI = no logs to fix it); the prebuilt carries
 # the exact semantics that booted recovery/fastbootd on this hardware. See
 # the long rationale in system/sepolicy/Android.mk (sepolicy.recovery module).
-BOARD_MOTO_PREBUILT_RECOVERY_SEPOLICY := true
+#
+# 2026-12-19: set to FALSE for the test-keys release. The prebuilt ed9df647 is
+# the 11/12 policy WITHOUT the fastbootd typed grants: with it the recovery's
+# IBootControl HAL never registers and fastbootd reports slot-count:0 (seen on
+# the device 12/01 with the R0 reproduction). The policy compiled from source
+# (sepolicy/enforcing/recovery_fastbootd.te + recovery_stock_types.te) is the
+# one the device confirmed working the same day (boot d5768eb6, sepolicy
+# 6e7ce68d). Only the user variant needs the prebuilt (its source-built policy
+# is the one that bootlooped).
+BOARD_MOTO_PREBUILT_RECOVERY_SEPOLICY := false

@@ -77,3 +77,18 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     PRIVATE_BUILD_DESC="java_retail-user 11 RTAS31.68-66-3 66-3 release-keys"
 
 BUILD_FINGERPRINT := "motorola/java_retail/java:11/RTAS31.68-66-3/66-3:user/release-keys"
+
+# Moto G20 (java) 2026-11-20: ROM release signing keys (config.mk:818 derives
+# DEFAULT_SYSTEM_DEV_CERTIFICATE from this product var; a BoardConfig
+# assignment would be overwritten). The recovery's update_engine_sideload
+# verifies OTA payload signatures against /system/etc/security/otacerts.zip
+# (system + recovery ramdisk), built from this certificate — with the default
+# testkey the releasekey-signed payload failed sideload verification (recovery
+# error 21, observed 2026-11-20). Keys live in-tree (device/motorola/java/
+# keys/, passwordless, backed up in /los/final_artifacts/keys_backup_20261119/).
+#
+# 2026-12-19: DISABLED again — the release goes back to the pre-release-keys
+# base (R0 + fastbootd sepolicy fix, userdebug), so the ROM is signed with the
+# AOSP default test keys (ro.build.tags=test-keys), exactly like the 11/12
+# KNOWN GOOD and the 12/01 fastbootd-fixed boot (9c99df5a / d5768eb6).
+# PRODUCT_DEFAULT_DEV_CERTIFICATE := device/motorola/java/keys/releasekey

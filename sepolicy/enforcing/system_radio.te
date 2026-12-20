@@ -1,0 +1,14 @@
+# Moto G20 (java): radio telephony enforcing allows (fix10, 2026-10-18).
+# Sources: type=1400 audit lines (permissive harvest, logcat -b all) and
+# type=1107 lines (denials that fired while ENFORCING on the fix9 boots).
+#
+# - radio (com.android.phone, incl. the embedded Unisoc SDK users) maps the
+#   properties memfd for vendor.* radio props (vendor_default_prop).
+# - rild (urild) sets its radio props at boot — on the enforcing boots the
+#   writes for ro.vendor.radio.imei.sv, persist.vendor.radio.primarysim and
+#   vendor.ril.allow_data.socket_id were DENIED (permissive=0 in the audit),
+#   leaving urild to run with those props unset ever since. This was the
+#   root of the missing-prop cluster; urild initializes them itself once the
+#   property_service access is granted.
+allow radio vendor_default_prop:file { open getattr map };
+allow rild vendor_default_prop:property_service { set };

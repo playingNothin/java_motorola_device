@@ -234,3 +234,9 @@ ro.lmk.swap_free_low_percentage=15
 persist.sys.callforwarding=2
 persist.sys.single_light=true
 persist.sys.once_scan=true
+
+# Moto G20 (java) 2026-11-12: urild gates its operator-scan (AT+COPS=?) and
+# manual-network-selection implementation behind this property; without it
+# QUERY_AVAILABLE_NETWORKS returns an instant empty list and Settings crashes
+# with an NPE (verified live: setprop + urild restart re-enabled the scan path).
+persist.vendor.radio.copsmode=1

@@ -1,0 +1,49 @@
+# Moto G20 (java): recovery/fastbootd enforcing fixes (2026-11-12, rewritten
+# for user builds 2026-11-19).
+#
+# 2026-11-12 (fix9, userdebug era): the recovery ramdisk policy lacked block
+# grants for fastbootd (bootctl could not read misc - current-slot empty - and
+# logical-partition flashing failed under Enforcing). It relied on mac_admin
+# (init/ueventd) and ueventd unlabeled:create because the stock device types
+# were undeclared in sepolicy.recovery - root cause now fixed by
+# recovery_stock_types.te (see its header for the full evidence chain).
+#
+# User builds hard-error on the AOSP neverallows fix9 violated
+# (system/sepolicy/public/domain.te: mac_admin for *, unlabeled:create for
+# non-init/recovery, block_device:blk_file for non-kernel/init/recovery).
+# AOSP's own ueventd.te already grants dev_type blk/chr create+relabelto, and
+# AOSP fastbootd.te addresses partitions by typed nodes - so the same runtime
+# behavior is achieved with typed grants only: no mac_admin, no unlabeled
+# creation. These rules compile into the recovery policy only; the ROM's
+# vendor policy build ships verbatim CIL and never consumes .te from this dir.
+
+allow fastbootd sysfs:dir { read search };
+allow kernel block_device:dir search;
+
+# Flash/read targets: partitions resolve to mmcblk0p* nodes (vendor fc:
+# /dev/block/mmcblk0p[0-9]* -> mmcblk_device) plus the Unisoc named types.
+# Same perms/ioctls fix9 validated on the blanket block_device/unlabeled types.
+allow fastbootd mmcblk_device:blk_file { getattr read write open ioctl map lock };
+allow fastbootd sdcard_device:blk_file { getattr read write open ioctl map lock };
+allow fastbootd journey_persist_block_device:blk_file { getattr read write open ioctl map lock };
+allow fastbootd journey_data_block_device:blk_file { getattr read write open ioctl map lock };
+allow fastbootd elabe_block_device:blk_file { getattr read write open ioctl map lock };
+allow fastbootd logo_block_device:blk_file { getattr read write open ioctl map lock };
+allow fastbootd ubootlog_block_device:blk_file { getattr read write open ioctl map lock };
+
+# liblp metadata geometry ioctls (fix9 set; AOSP grants BLKIOMIN/BLKALIGNOFF
+# for super_block_device_type, liblp additionally needs BLKGETSIZE64/BLKSSZGET)
+allowxperm fastbootd mmcblk_device:blk_file ioctl { BLKGETSIZE64 BLKSSZGET BLKIOMIN BLKALIGNOFF };
+allowxperm fastbootd journey_persist_block_device:blk_file ioctl { BLKGETSIZE64 BLKSSZGET BLKIOMIN BLKALIGNOFF };
+allowxperm fastbootd journey_data_block_device:blk_file ioctl { BLKGETSIZE64 BLKSSZGET BLKIOMIN BLKALIGNOFF };
+allowxperm fastbootd elabe_block_device:blk_file ioctl { BLKGETSIZE64 BLKSSZGET BLKIOMIN BLKALIGNOFF };
+
+# Safety net for nodes outside fc coverage (neverallow-clean: rw only, no
+# create). Rare now that the fc-target types are declared.
+allow fastbootd unlabeled:blk_file { getattr read write open ioctl map lock };
+
+# Moto G20 (java): permit read-only block geometry ioctls on
+# unlabeled block devices required by liblp metadata operations.
+allowxperm fastbootd unlabeled:blk_file ioctl {
+    BLKGETSIZE64 BLKSSZGET BLKIOMIN BLKALIGNOFF
+};

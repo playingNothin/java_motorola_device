@@ -15,3 +15,75 @@
 (typeattributeset exec_type (hal_vibrator_default_exec))
 (typeattributeset vendor_file_type (hal_vibrator_default_exec))
 (typeattributeset file_type (hal_vibrator_default_exec))
+
+; Moto G20 (java): fix10 enforcing allows (2026-10-18). Raw-CIL port of
+; device/motorola/java/sepolicy/enforcing/{system_radio,system_boot}.te —
+; this board ships the vendor policy as verbatim CIL cat stock + additions,
+; so .te additions never reach the compiled policy. Platform-public types
+; are version-suffixed (_30_0) in the vendor CIL; vendor-local types
+; (rild, Unisoc HAL domains) stay unsuffixed — names verified against
+; vendor_sepolicy.cil spellings (radio_30_0, vendor_default_prop_30_0,
+; shell_exec_30_0, sysfs_30_0, etc.).
+; --- fix10 radio telephony (system_radio.te) ---
+; radio (com.android.phone + embedded Unisoc SDK users) reads/maps the
+; vendor.* radio props memfd; rild/urild sets its radio props at boot
+; (ro.vendor.radio.imei.sv, persist.vendor.radio.primarysim,
+; vendor.ril.allow_data.socket_id were denied on the fix9 enforcing boots).
+; 2026-11-19: those props now resolve to vendor_radio_prop (stock contexts
+; restored via enforcing/property_contexts), where the stock CIL already
+; grants rild the property_service set (vendor_sepolicy.cil:6947) - the
+; fix10 vendor_default_prop set grant is gone (user neverallow).
+; 2026-12-19: RESTORED. The stock-contexts drop-in (enforcing/property_contexts)
+; is DISABLED again for the test-keys release, so the radio/audio props fall
+; back to vendor_default_prop and these three property_service grants are
+; required (same pair the 11/12 KNOWN GOOD vendor shipped with, verified in
+; vendor_rilfix_raw.img: contexts 554 B + these grants). They violate a
+; platform neverallow, so they MUST be deleted again if the drop-in is
+; re-enabled for a user build.
+(allow radio_30_0 vendor_default_prop_30_0 (file (open getattr map)))
+(allow radio_30_0 vendor_radio_prop (file (open getattr read map)))
+(allow rild vendor_default_prop_30_0 (property_service (set)))
+; --- fix10 system-boot harvest (system_boot.te, fix10 section) ---
+(allow audioserver_30_0 vendor_default_prop_30_0 (file (open getattr read map)))
+; 2026-11-19 (user-release neverallow work): audio props (persist.vendor.audio.*,
+; persist.vendor.modem.[twl].enable) resolve to vendor_audio_prop now that the
+; stock property_contexts ship via enforcing/property_contexts; the rest of
+; the BSP props keep falling to vendor_default_prop (no stock prefix), hence
+; both grants. The fix10 vendor_default_prop property_service grants (rild,
+; hal_audio_default, hal_wifi_default) were DELETED: the platform neverallow
+; (plat_pub_versioned.cil:5400, base_typeattr_223 = domain - init -
+; vendor_init) hard-bans them in user builds, and the stock policy already
+; grants the real types (rild -> vendor_radio_prop set at vendor_sepolicy.cil:
+; 6947; hal_audio_default -> vendor_audio_prop set at :3387). hal_wifi_default
+; has no stock prop-type grant (retail parity: retail denies the same set).
+; init execute_no_trans of shell_exec also deleted (public/init.te:608
+; neverallow; console services run via "seclabel u:r:shell:s0" and user
+; builds skip console services entirely).
+; 2026-12-19: the hal_audio_default / hal_wifi_default grants are RESTORED for
+; the same reason as rild's (see above). The init/shell_exec one stays
+; deleted: the console service switches domain via seclabel and does not need
+; execute_no_trans.
+(allow audioserver_30_0 vendor_audio_prop (file (open getattr read map)))
+(allow bootanim_30_0 vendor_default_prop_30_0 (file (open getattr map)))
+(allow hal_audio_default vendor_default_prop_30_0 (property_service (set)))
+(allow hal_wifi_default vendor_default_prop_30_0 (property_service (set)))
+(allow system_server_30_0 sysfs_30_0 (file (open getattr read)))
+; --- system_boot.te fix9-era boot-critical allows (kept in sync; duplicate
+; allows with the stock CIL are legal and deduplicate at compile) ---
+(allow hal_bootctrl_default block_device_30_0 (blk_file (ioctl read write getattr open)))
+(allow hal_bootctrl_default gsi_metadata_file_30_0 (dir (search)))
+(allow hal_keymaster_unisoc device_30_0 (chr_file (ioctl read write getattr open)))
+; --- Moto G20 (java) 2026-11-13: recovery/fastbootd runtime-compile grants ---
+; The recovery init ignores the precompiled sepolicy (PRODUCT_PRECOMPILED_
+; SEPOLICY=false runtime-compile mode) and merges THESE CILs at boot, so the
+; fastbootd partition-table grants must live here, not in the .te. Without
+; them: ueventd can't setattr/create the unlabeled /dev/block nodes, and
+; fastbootd's BLKGETSIZE64 ioctl on the (unlabeled) super node is denied,
+; breaking "Resizing vendor_b ... Failed to write partition table".
+(allow fastbootd_30_0 unlabeled (blk_file (create getattr read write open ioctl map lock)))
+(allow fastbootd_30_0 unlabeled (dir (search)))
+(allow fastbootd_30_0 sysfs_30_0 (dir (read search)))
+(allow kernel_30_0 unlabeled (blk_file (read)))
+(allow kernel_30_0 block_device_30_0 (dir (search)))
+(allow ueventd_30_0 unlabeled (blk_file (create setattr)))
+(allow ueventd_30_0 unlabeled (chr_file (create setattr)))

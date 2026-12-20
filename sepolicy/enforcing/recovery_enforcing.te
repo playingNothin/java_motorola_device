@@ -8,9 +8,21 @@
 # - vendor_init rootfs:dir: vendor_init reads the ramdisk /bin layout.
 # - charger sysfs open + wake_alarm: the stock charger service.
 # - kernel block_device read: the kworker block-event poll.
+# (2026-11-19: the charger sysfs grants are guarded into the recovery
+# compilation only - charger is a coredomain and the user-build neverallow
+# (private/coredomain.te:99, bare-sysfs) fires on them in the merged
+# sepolicy_neverallows conf; normal-boot charger mode runs the stock policy,
+# which never consumed .te from this dir.)
+ifelse(target_recovery, `true', `
 allow charger sysfs:file open;
+allow charger sysfs:file getattr;
+', `')
 allow charger self:capability2 wake_alarm;
-allow init block_device:blk_file write;
+# init BCB chain (reboot,recovery): open/read/write /dev/block/by-name/misc.
+# symlink -> block_device lnk_file; node -> mmcblk_device blk_file.
+allow init block_device:blk_file { open read write getattr };
+allow init block_device:lnk_file read;
+allow init mmcblk_device:blk_file { open read write getattr };
 allow init self:capability sys_module;
 allow init rootfs:system module_load;
 allow kernel block_device:blk_file read;
@@ -23,7 +35,4 @@ allow vendor_init rootfs:dir read;
 #   by-name/misc to poll for HANGDIAG_ON and record hang states; the prior
 #   rule granted read without open, so the driver's open() got EACCES and
 #   hangdiag could never arm.
-# - charger getattr: the health loop stats the charger-manager power_supply
-#   nodes every second (537 denials per recovery session on the A12 twin).
 allow kernel block_device:blk_file open;
-allow charger sysfs:file getattr;
