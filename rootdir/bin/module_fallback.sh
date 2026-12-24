@@ -21,9 +21,11 @@
 
 MISC=""
 FB_SECTOR=131
+FB_SECTORS=8
+FB_BLOCK_SIZE=$((FB_SECTORS * 512))
 FB_MAGIC="FBMOD_v1"
 FB_FAIL_THRESHOLD=3
-FB_MODULES="sprdwl_ng sprdbt_tty mali_gondul sprd_sensor sprd_flash_drv sprd_camera sprd_cpp mmdvfs sprd_fd sprd_vdsp"
+FB_MODULES="sprdwl_ng sprdbt_tty mali_gondul sprd_sensor sprd_flash_drv sprd_camera sprd_cpp mmdvfs sprd_fd sprd_vdsp NVT_Touch focaltech_touch oreo_ili9882n flash_ic_aw3641 flash_ic_ocp8137 flash_ic_sc2703"
 FB_RECON_DIR="${FB_RECON_DIR:-/system/lib/modules/recon}"
 FB_STOCK_DIR="${FB_STOCK_DIR:-/system/lib/modules/stock}"
 
@@ -41,17 +43,20 @@ find_misc() {
 }
 
 fb_read() {
-    dd if="$MISC" bs=512 skip=$FB_SECTOR count=1 2>/dev/null | tr -d '\0'
+    dd if="$MISC" bs=512 skip=$FB_SECTOR count=$FB_SECTORS 2>/dev/null | tr -d '\0'
 }
 
 fb_write() {
     # NO scratch file: /tmp does not exist on-device and /dev rejects
     # file creation (devtmpfs SELinux) — both silently killed every
-    # write from earlier builds. Compose the padded 512-byte block in a
+    # write from earlier builds. Compose the padded 4K block in a
     # pipeline instead; works from init, shell and recovery contexts.
     local len="$(printf '%s\n' "$1" | wc -c)"
-    local pad=$((512 - len))
-    [ "$pad" -lt 0 ] && pad=0
+    if [ "$len" -gt "$FB_BLOCK_SIZE" ]; then
+        echo "module_fallback: table too large ($len > $FB_BLOCK_SIZE)"
+        return 1
+    fi
+    local pad=$((FB_BLOCK_SIZE - len))
     { printf '%s\n' "$1"; dd if=/dev/zero bs=1 count=$pad 2>/dev/null; } | \
         dd of="$MISC" bs=512 seek=$FB_SECTOR conv=notrunc 2>/dev/null
 }
@@ -136,7 +141,7 @@ fb_record_ok() {
 
 fb_ensure_entries() {
     for module in $FB_MODULES; do
-        if [ -z "$(fb_read | grep "^M $module ")"; ]; then
+        if ! fb_read | grep -Eq "^M ${module} (REBUILT|STOCK) f=[0-9]+ o=[0-9]+ last=[^ ]+"; then
             fb_set_module "$module" "REBUILT" 0 0 "NONE"
         fi
     done

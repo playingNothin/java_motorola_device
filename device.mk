@@ -84,7 +84,19 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/radio_modules/stock/sprd_sensor.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_sensor.ko \
     $(DEVICE_PATH)/radio_modules/stock/sprd_cpp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_cpp.ko \
     $(DEVICE_PATH)/radio_modules/stock/sprd_fd.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_fd.ko \
-    $(DEVICE_PATH)/radio_modules/stock/sprd_vdsp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_vdsp.ko
+    $(DEVICE_PATH)/radio_modules/stock/sprd_vdsp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_vdsp.ko \
+    $(DEVICE_PATH)/radio_modules/recon/NVT_Touch.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/NVT_Touch.ko \
+    $(DEVICE_PATH)/radio_modules/recon/focaltech_touch.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/focaltech_touch.ko \
+    $(DEVICE_PATH)/radio_modules/recon/oreo_ili9882n.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/oreo_ili9882n.ko \
+    $(DEVICE_PATH)/radio_modules/stock/NVT_Touch.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/NVT_Touch.ko \
+    $(DEVICE_PATH)/radio_modules/stock/focaltech_touch.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/focaltech_touch.ko \
+    $(DEVICE_PATH)/radio_modules/stock/oreo_ili9882n.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/oreo_ili9882n.ko \
+    $(DEVICE_PATH)/radio_modules/recon/flash_ic_aw3641.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/flash_ic_aw3641.ko \
+    $(DEVICE_PATH)/radio_modules/recon/flash_ic_ocp8137.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/flash_ic_ocp8137.ko \
+    $(DEVICE_PATH)/radio_modules/recon/flash_ic_sc2703.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/flash_ic_sc2703.ko \
+    $(DEVICE_PATH)/radio_modules/stock/flash_ic_aw3641.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_aw3641.ko \
+    $(DEVICE_PATH)/radio_modules/stock/flash_ic_ocp8137.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_ocp8137.ko \
+    $(DEVICE_PATH)/radio_modules/stock/flash_ic_sc2703.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_sc2703.ko
 
 # GPU: stock mali_gondul.ko lives on the socko partition (not in the
 # kernel tree); load it before surfaceflinger starts
