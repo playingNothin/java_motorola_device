@@ -42,6 +42,13 @@ allowxperm fastbootd elabe_block_device:blk_file ioctl { BLKGETSIZE64 BLKSSZGET 
 # create). Rare now that the fc-target types are declared.
 allow fastbootd unlabeled:blk_file { getattr read write open ioctl map lock };
 
+# Recovery ueventd leaves the backing mmcblk nodes labeled tmpfs. fastbootd
+# still needs to reach super/backing partitions to map logical partitions.
+allow fastbootd tmpfs:blk_file { getattr read write open ioctl map lock };
+allowxperm fastbootd tmpfs:blk_file ioctl {
+    BLKGETSIZE64 BLKSSZGET BLKIOMIN BLKALIGNOFF
+};
+
 # Moto G20 (java): permit read-only block geometry ioctls on
 # unlabeled block devices required by liblp metadata operations.
 allowxperm fastbootd unlabeled:blk_file ioctl {

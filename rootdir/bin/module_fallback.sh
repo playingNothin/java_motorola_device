@@ -23,7 +23,7 @@ MISC=""
 FB_SECTOR=131
 FB_MAGIC="FBMOD_v1"
 FB_FAIL_THRESHOLD=3
-FB_MODULES="sprdwl_ng sprdbt_tty mali_gondul"
+FB_MODULES="sprdwl_ng sprdbt_tty mali_gondul sprd_sensor sprd_flash_drv sprd_camera sprd_cpp mmdvfs sprd_fd sprd_vdsp"
 FB_RECON_DIR="${FB_RECON_DIR:-/system/lib/modules/recon}"
 FB_STOCK_DIR="${FB_STOCK_DIR:-/system/lib/modules/stock}"
 
@@ -229,6 +229,9 @@ fb_driver_present() {
             done
             ;;
     esac
+    if grep -q "^${module} " /proc/modules 2>/dev/null; then
+        return 0
+    fi
     local drv
     case "$module" in
         sprdwl_ng)  drv=sc2355 ;;

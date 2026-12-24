@@ -43,6 +43,13 @@ on init
 # the IC never reports touches (IRQ frozen, zero events — proven live);
 # with it, full init runs (IRAM CRC ok) and touch works (190 multitouch
 # events captured, UI confirmed).
+# Moto G20 (java) 2026-12-22: Magisk sideload workspace (/cache/data_adb) on a
+# tmpfs: the physical /cache partition is only 93 MB and Magisk's fallback
+# workspace needs ~140 MB there when /data cannot mount (encrypted) in recovery.
+on post-fs-data
+    mkdir /cache/data_adb 0755 root root
+    mount tmpfs tmpfs /cache/data_adb size=256M
+
 on fs
     insmod /vendor/lib/modules/oreo_ili9882n.ko
     insmod /vendor/lib/modules/focaltech_touch.ko

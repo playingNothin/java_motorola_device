@@ -70,7 +70,21 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/radio_modules/recon/mali_gondul.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/mali_gondul.ko \
     $(DEVICE_PATH)/radio_modules/stock/sprdwl_ng.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprdwl_ng.ko \
     $(DEVICE_PATH)/radio_modules/stock/sprdbt_tty.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprdbt_tty.ko \
-    $(DEVICE_PATH)/radio_modules/stock/mali_gondul.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/mali_gondul.ko
+    $(DEVICE_PATH)/radio_modules/stock/mali_gondul.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/mali_gondul.ko \
+    $(DEVICE_PATH)/radio_modules/recon/mmdvfs.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/mmdvfs.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_camera.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_camera.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_flash_drv.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_flash_drv.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_sensor.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_sensor.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_cpp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_cpp.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_fd.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_fd.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_vdsp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_vdsp.ko \
+    $(DEVICE_PATH)/radio_modules/stock/mmdvfs.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/mmdvfs.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_camera.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_camera.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_flash_drv.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_flash_drv.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_sensor.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_sensor.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_cpp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_cpp.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_fd.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_fd.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_vdsp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_vdsp.ko
 
 # GPU: stock mali_gondul.ko lives on the socko partition (not in the
 # kernel tree); load it before surfaceflinger starts
