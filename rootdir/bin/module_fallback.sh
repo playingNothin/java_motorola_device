@@ -25,7 +25,8 @@ FB_SECTORS=8
 FB_BLOCK_SIZE=$((FB_SECTORS * 512))
 FB_MAGIC="FBMOD_v1"
 FB_FAIL_THRESHOLD=3
-FB_MODULES="sprdwl_ng sprdbt_tty mali_gondul sprd_sensor sprd_flash_drv sprd_camera sprd_cpp mmdvfs sprd_fd sprd_vdsp NVT_Touch focaltech_touch oreo_ili9882n flash_ic_aw3641 flash_ic_ocp8137 flash_ic_sc2703"
+FB_MODULES="sprdwl_ng sprdbt_tty mali_gondul sprd_sensor sprd_flash_drv sprd_camera sprd_cpp mmdvfs sprd_fd sprd_vdsp NVT_Touch focaltech_touch oreo_ili9882n flash_ic_aw3641 flash_ic_ocp8137 flash_ic_sc2703 chipone_fp fpc_fp incrementalfs kheaders microarray_fp sprd_fm ssd20xx_ts stmvl53l0 synaptics_dsx_td4310 tcs3430 trace_irqsoff_bytedancy trace_noschedule_bytedancy trace_runqlat_bytedancy vdsp_sipc vdsp_spipe"
+FB_DIRECT_MODULES="microarray_fp trace_irqsoff_bytedancy trace_noschedule_bytedancy trace_runqlat_bytedancy vdsp_sipc vdsp_spipe"
 FB_RECON_DIR="${FB_RECON_DIR:-/system/lib/modules/recon}"
 FB_STOCK_DIR="${FB_STOCK_DIR:-/system/lib/modules/stock}"
 
@@ -189,6 +190,29 @@ fb_stage_module() {
     mount -o remount,ro "$SOCKO" 2>/dev/null
 }
 
+fb_load_direct() {
+    for module in $FB_DIRECT_MODULES; do
+        if grep -q "^${module} " /proc/modules 2>/dev/null; then
+            fb_record_ok "$module"
+            continue
+        fi
+        local state="$(fb_get_state "$module")"
+        local src="" alt=""
+        case "$state" in
+            REBUILT) src="${FB_RECON_DIR}/${module}.ko"; alt="${FB_STOCK_DIR}/${module}.ko" ;;
+            STOCK)   src="${FB_STOCK_DIR}/${module}.ko"; alt="${FB_RECON_DIR}/${module}.ko" ;;
+            *)       continue ;;
+        esac
+        if [ -f "$src" ] && insmod "$src" 2>/dev/null; then
+            fb_record_ok "$module"
+        elif [ -f "$alt" ] && insmod "$alt" 2>/dev/null; then
+            fb_record_ok "$module"
+        else
+            fb_record_failure "$module" "insmod_failed"
+        fi
+    done
+}
+
 fb_insmod() {
     local module=$1
     local ko="${SOCKO}/${module}.ko"
@@ -266,8 +290,12 @@ END"
     # HAL loads the module itself later in boot (finit_module) — the
     # canary must NOT insmod it here or the HAL gets EEXIST.
     for module in $FB_MODULES; do
+        case " $FB_DIRECT_MODULES " in
+            *" $module "*) continue ;;
+        esac
         fb_stage_module "$module"
     done
+    fb_load_direct
     fb_selfcheck
     echo "module_fallback: boot complete (modules left to the HAL)"
 }
@@ -284,6 +312,7 @@ END"
 do_verify() {
     find_misc || return 1
     fb_check_magic || return 1
+    fb_load_direct
     for module in $FB_MODULES; do
         local state="$(fb_get_state "$module")"
         [ "$state" = "STOCK" ] && continue

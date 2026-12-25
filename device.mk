@@ -96,7 +96,37 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/radio_modules/recon/flash_ic_sc2703.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/flash_ic_sc2703.ko \
     $(DEVICE_PATH)/radio_modules/stock/flash_ic_aw3641.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_aw3641.ko \
     $(DEVICE_PATH)/radio_modules/stock/flash_ic_ocp8137.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_ocp8137.ko \
-    $(DEVICE_PATH)/radio_modules/stock/flash_ic_sc2703.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_sc2703.ko
+    $(DEVICE_PATH)/radio_modules/stock/flash_ic_sc2703.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/flash_ic_sc2703.ko \
+    $(DEVICE_PATH)/radio_modules/recon/chipone_fp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/chipone_fp.ko \
+    $(DEVICE_PATH)/radio_modules/recon/fpc_fp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/fpc_fp.ko \
+    $(DEVICE_PATH)/radio_modules/recon/incrementalfs.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/incrementalfs.ko \
+    $(DEVICE_PATH)/radio_modules/recon/kheaders.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/kheaders.ko \
+    $(DEVICE_PATH)/radio_modules/recon/microarray_fp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/microarray_fp.ko \
+    $(DEVICE_PATH)/radio_modules/recon/sprd_fm.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/sprd_fm.ko \
+    $(DEVICE_PATH)/radio_modules/recon/ssd20xx_ts.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/ssd20xx_ts.ko \
+    $(DEVICE_PATH)/radio_modules/recon/stmvl53l0.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/stmvl53l0.ko \
+    $(DEVICE_PATH)/radio_modules/recon/synaptics_dsx_td4310.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/synaptics_dsx_td4310.ko \
+    $(DEVICE_PATH)/radio_modules/recon/tcs3430.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/tcs3430.ko \
+    $(DEVICE_PATH)/radio_modules/recon/trace_irqsoff_bytedancy.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/trace_irqsoff_bytedancy.ko \
+    $(DEVICE_PATH)/radio_modules/recon/trace_noschedule_bytedancy.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/trace_noschedule_bytedancy.ko \
+    $(DEVICE_PATH)/radio_modules/recon/trace_runqlat_bytedancy.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/trace_runqlat_bytedancy.ko \
+    $(DEVICE_PATH)/radio_modules/recon/vdsp_sipc.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/vdsp_sipc.ko \
+    $(DEVICE_PATH)/radio_modules/recon/vdsp_spipe.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/recon/vdsp_spipe.ko \
+    $(DEVICE_PATH)/radio_modules/stock/chipone_fp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/chipone_fp.ko \
+    $(DEVICE_PATH)/radio_modules/stock/fpc_fp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/fpc_fp.ko \
+    $(DEVICE_PATH)/radio_modules/stock/incrementalfs.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/incrementalfs.ko \
+    $(DEVICE_PATH)/radio_modules/stock/kheaders.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/kheaders.ko \
+    $(DEVICE_PATH)/radio_modules/stock/microarray_fp.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/microarray_fp.ko \
+    $(DEVICE_PATH)/radio_modules/stock/sprd_fm.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/sprd_fm.ko \
+    $(DEVICE_PATH)/radio_modules/stock/ssd20xx_ts.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/ssd20xx_ts.ko \
+    $(DEVICE_PATH)/radio_modules/stock/stmvl53l0.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/stmvl53l0.ko \
+    $(DEVICE_PATH)/radio_modules/stock/synaptics_dsx_td4310.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/synaptics_dsx_td4310.ko \
+    $(DEVICE_PATH)/radio_modules/stock/tcs3430.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/tcs3430.ko \
+    $(DEVICE_PATH)/radio_modules/stock/trace_irqsoff_bytedancy.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/trace_irqsoff_bytedancy.ko \
+    $(DEVICE_PATH)/radio_modules/stock/trace_noschedule_bytedancy.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/trace_noschedule_bytedancy.ko \
+    $(DEVICE_PATH)/radio_modules/stock/trace_runqlat_bytedancy.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/trace_runqlat_bytedancy.ko \
+    $(DEVICE_PATH)/radio_modules/stock/vdsp_sipc.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/vdsp_sipc.ko \
+    $(DEVICE_PATH)/radio_modules/stock/vdsp_spipe.ko:$(TARGET_COPY_OUT_SYSTEM)/lib/modules/stock/vdsp_spipe.ko
 
 # GPU: stock mali_gondul.ko lives on the socko partition (not in the
 # kernel tree); load it before surfaceflinger starts
